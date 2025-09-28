@@ -1,0 +1,101 @@
+<template>
+  <div class="rounded-xl bg-black p-2 mb-5 text-dark-100 w-64 whitespace-nowrap flex-no-shrink element justify-center">
+    <div class="flex justify-between py-1 items-center">
+      <h2 class=" truncate text-lg text-white font-bold">{{ category.name }}</h2>
+      <div class="flex gap-1">
+        <!-- SVG pour modifier -->
+        <button @click="$emit('edit', category)" class="p-1 hover:bg-gray-200 rounded transition-colors"
+          title="Modifier la catégorie">
+          <svg class="h-4 w-4 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+              d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z">
+            </path>
+          </svg>
+        </button>
+
+        <!-- SVG pour supprimer -->
+        <button @click="$emit('delete', category)" class="p-1 hover:bg-gray-200 rounded transition-colors"
+          title="Supprimer la catégorie">
+          <svg class="h-4 w-4 text-red-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+              d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16">
+            </path>
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <div class="text-sm mt-2">
+      <!-- Posts de cette catégorie -->
+      <div class="space-y-2 mb-3">
+        <div v-for="post in categoryPosts" :key="post.id" @click="$emit('post-click', post)"
+          class="bg-gray-400 p-3 rounded shadow-sm cursor-pointer hover:shadow-md transition-shadow">
+          <h4 class="text-lg font-medium text-gray-900 line-clamp-2 break-all ">{{ post.title.rendered }}</h4>
+          <div class="flex items-center justify-between mt-2">
+            <span class="text-xs text-gray-700">{{ formatDate(post.date) }}</span>
+            <div class="flex gap-1">
+              <button @click.stop="$emit('edit-post', post)" class="p-1 hover:bg-gray-100 rounded"
+                title="Modifier le post">
+                <svg class="h-3 w-3 text-black" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                    d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z">
+                  </path>
+                </svg>
+              </button>
+              <button @click.stop="$emit('delete-post', post)" class="p-1 hover:bg-gray-100 rounded"
+                title="Supprimer le post">
+                <svg class="h-3 w-3 text-red-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                    d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16">
+                  </path>
+                </svg>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Bouton pour ajouter un post -->
+      <button @click="$emit('add-post', category)"
+        class="flex py-2 px-3 w-full bg-gray-400 mt-3 hover:bg-gray-500 rounded transition-colors items-center justify-center">
+        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none"
+          stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <line x1="12" y1="5" x2="12" y2="19"></line>
+          <line x1="5" y1="12" x2="19" y2="12"></line>
+        </svg>
+        <span class="ml-2 text-lg">Ajouter un post</span>
+      </button>
+    </div>
+  </div>
+</template>
+
+<script setup>
+  import { computed } from 'vue'
+  import { usePostStore } from '@/stores/PostStore'
+
+  const props = defineProps({
+    category: {
+      type: Object,
+      required: true
+    }
+  })
+
+  const postStore = usePostStore()
+
+  defineEmits(['edit', 'delete', 'add-post', 'post-click', 'edit-post', 'delete-post'])
+
+  // Posts filtrés pour cette catégorie
+  const categoryPosts = computed(() => {
+    return postStore.posts.filter(post =>
+      post.categories && post.categories.includes(props.category.id)
+    )
+  })
+
+  const formatDate = (dateString) => {
+    const date = new Date(dateString)
+    return date.toLocaleDateString('fr-FR', {
+      day: 'numeric',
+      month: 'short'
+    })
+  }
+</script>
